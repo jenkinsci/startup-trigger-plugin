@@ -27,14 +27,22 @@ import hudson.model.Node;
 
 public class HudsonStartupCause extends Cause {
 
-    private final Node node;
+    /**
+     * Only the name is kept: the cause is saved in the build, and saving the {@link Node} copied the whole node
+     * configuration into it. For the built-in node that is Jenkins itself, which Jenkins refuses to load from a build.
+     */
+    private final String nodeDisplayName;
 
     public HudsonStartupCause(Node node) {
-        this.node = node;
+        this.nodeDisplayName = node.getDisplayName();
     }
 
     @Override
     public String getShortDescription() {
-        return "Started due to the start of the node " + node.getDisplayName();
+        if (nodeDisplayName == null) {
+            // saved by an older version, which kept the node itself
+            return "Started due to the start of a node";
+        }
+        return "Started due to the start of the node " + nodeDisplayName;
     }
 }
